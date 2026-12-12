@@ -1,0 +1,6 @@
+{
+  "name": "Lua - Celestial AI Assistant",
+  "description": "Intelligent celestial AI chat assistant powered by Gemini with expressive facial sentiments, deep reasoning, markdown answers, and multi-device sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

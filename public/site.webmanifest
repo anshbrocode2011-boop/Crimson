@@ -1,0 +1,19 @@
+{
+  "name": "Crimson – Fast AI Chat, Math Solver & Code Assistant",
+  "short_name": "Crimson",
+  "description": "Chat with Crimson for instant answers, step-by-step KaTeX math solutions, clean code help, file analysis, and real-time knowledge on any screen.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050714",
+  "theme_color": "#050714",
+  "orientation": "any",
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/crimson_logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

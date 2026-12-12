@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina - Futuristic AI Assistant Character</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================
+       CUSTOM STYLING & PURE CSS CHARACTER SYSTEM
+       ========================================================== */
+    :root {
+      --neon-cyan: #00f2fe;
+      --neon-blue: #4facfe;
+      --neon-purple: #9d4edd;
+      --neon-pink: #f72585;
+      --neon-magenta: #ff007f;
+      --glow-cyan: rgba(0, 242, 254, 0.65);
+      --glow-purple: rgba(157, 78, 221, 0.55);
+      --glow-pink: rgba(247, 37, 133, 0.45);
+    }
+
+    body {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 45%, #0b0f28 0%, #050714 60%, #020308 100%);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Subtle background ambient mesh */
+    .ambient-glow {
+      position: absolute;
+      width: 650px;
+      height: 650px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 172, 254, 0.15) 0%, rgba(157, 78, 221, 0.12) 40%, rgba(0,0,0,0) 70%);
+      filter: blur(60px);
+      pointer-events: none;
+      animation: ambientPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientPulse {
+      0% { transform: scale(0.9) translate(-50%, -50%); opacity: 0.7; }
+      100% { transform: scale(1.15) translate(-50%, -50%); opacity: 1; }
+    }
+
+    /* Assistant stage container */
+    .character-stage {
+      position: relative;
+      width: 480px;
+      height: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Floating idle bounce for the whole character system */
+    .assistant-float-rig {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: assistantLevitate 5.5s ease-in-out infinite alternate;
+      transform-origin: center center;
+    }
+
+    @keyframes assistantLevitate {
+      0% { transform: translateY(-8px) scale(0.99); }
+      50% { transform: translateY(10px) scale(1.005); }
+      100% { transform: translateY(-8px) scale(0.99); }
+    }
+
+    /* ==========================================================
+       LAYERED CIRCLE SYSTEM (MAIN BALL BODY)
+       ========================================================== */
+
+    /* 1. Outermost soft energy flare */
+    .orb-outer-halo {
+      position: absolute;
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.28) 20%, rgba(157, 78, 221, 0.35) 60%, rgba(247, 37, 133, 0) 80%);
+      filter: blur(28px);
+      animation: haloBreath 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes haloBreath {
+      0% { transform: scale(0.95); opacity: 0.6; }
+      100% { transform: scale(1.12); opacity: 0.95; }
+    }
+
+    /* 2. Concentric Neon Rim Aura (The bright perimeter contour) */
+    .orb-neon-rim {
+      position: absolute;
+      width: 254px;
+      height: 254px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 35%, #9d4edd 70%, #ff007f 100%);
+      box-shadow: 
+        0 0 25px rgba(0, 242, 254, 0.5),
+        0 0 50px rgba(157, 78, 221, 0.4),
+        inset 0 0 20px rgba(0, 242, 254, 0.45);
+      animation: rimSpinGlow 14s linear infinite;
+    }
+
+    @keyframes rimSpinGlow {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    /* 3. Main Orb Solid Body (Glassy smooth dark sphere) */
+    .orb-core-body {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      /* Deep celestial gradient with inner depth */
+      background: radial-gradient(circle at 40% 30%, #2a3b82 0%, #171b4a 38%, #0d102e 70%, #060817 95%);
+      box-shadow: 
+        inset 0 10px 25px rgba(255, 255, 255, 0.28),
+        inset 0 -18px 32px rgba(157, 78, 221, 0.5),
+        inset 0 -6px 16px rgba(0, 242, 254, 0.6),
+        0 14px 40px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Subtle top glass hemisphere reflection for clean gloss */
+    .orb-glass-gloss {
+      position: absolute;
+      top: 6px;
+      left: 20px;
+      right: 20px;
+      height: 105px;
+      border-radius: 50% 50% 45% 45% / 80% 80% 30% 30%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.03) 75%, transparent 100%);
+      filter: blur(1.5px);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Internal secondary ambient glow near cheeks */
+    .orb-inner-ambient {
+      position: absolute;
+      bottom: -15px;
+      left: 10%;
+      right: 10%;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(157, 78, 221, 0.45) 0%, rgba(0, 242, 254, 0.25) 50%, transparent 80%);
+      filter: blur(16px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ==========================================================
+       FACE SYSTEM (PURE CSS SHAPES)
+       ========================================================== */
+    .face-container {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+      transition: transform 0.12s ease-out;
+    }
+
+    .eyes-row {
+      display: flex;
+      align-items: center;
+      gap: 52px;
+      position: relative;
+    }
+
+    /* Large Expressive Eyes */
+    .eye {
+      position: relative;
+      width: 44px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f9ff 35%, #62e5ff 75%, #00b4d8 100%);
+      box-shadow: 
+        0 0 16px rgba(0, 242, 254, 0.95),
+        0 0 32px rgba(0, 242, 254, 0.65),
+        0 4px 8px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      transform-origin: center center;
+      transition: transform 0.15s ease, height 0.15s ease;
+    }
+
+    /* Pupil & Glimmer Highlights */
+    .eye-shine-large {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 6px #ffffff;
+    }
+
+    .eye-shine-small {
+      position: absolute;
+      bottom: 9px;
+      right: 8px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0.9;
+    }
+
+    .eye-sparkle-tiny {
+      position: absolute;
+      top: 24px;
+      left: 10px;
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #d4f7ff;
+    }
+
+    /* Eyelids for Natural Blinking Animation */
+    .blinking .eye {
+      animation: blinkEyes 0.22s ease-in-out;
+    }
+
+    @keyframes blinkEyes {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.06); }
+    }
+
+    /* Soft glowing cheeks */
+    .cheeks-row {
+      position: absolute;
+      width: 170px;
+      display: flex;
+      justify-content: space-between;
+      top: 36px;
+      pointer-events: none;
+    }
+
+    .cheek {
+      width: 24px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 77, 166, 0.95) 0%, rgba(247, 37, 133, 0.6) 60%, transparent 100%);
+      filter: blur(2px);
+      box-shadow: 0 0 10px rgba(255, 107, 181, 0.8);
+      animation: blushGlow 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes blushGlow {
+      0% { opacity: 0.65; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Simple Tiny Curved Cute Mouth */
+    .mouth {
+      position: relative;
+      margin-top: 2px;
+      width: 18px;
+      height: 9px;
+      border-bottom: 3.5px solid #ffffff;
+      border-radius: 0 0 14px 14px;
+      filter: drop-shadow(0 0 6px rgba(0, 242, 254, 0.9));
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Happy state for mouth on interaction */
+    .stage-happy .mouth {
+      width: 22px;
+      height: 14px;
+      border-radius: 0 0 16px 16px;
+      border-bottom-width: 4px;
+      background: rgba(255, 107, 181, 0.35);
+    }
+
+    /* Curious state tilt */
+    .stage-curious .face-container {
+      transform: rotate(8deg) translateY(-2px);
+    }
+
+    /* ==========================================================
+       SURROUNDING NEON RINGS & ORBITS
+       ========================================================== */
+    .orbit-ring-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Outer primary orbital ring */
+    .orbit-ring-primary {
+      position: absolute;
+      width: 390px;
+      height: 130px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top: 2.5px solid #00f2fe;
+      border-bottom: 2px solid #9d4edd;
+      box-shadow: 
+        0 0 18px rgba(0, 242, 254, 0.6),
+        inset 0 0 12px rgba(157, 78, 221, 0.4);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      animation: spinRing1 22s linear infinite;
+    }
+
+    /* Secondary tilted neon ribbon ring */
+    .orbit-ring-secondary {
+      position: absolute;
+      width: 350px;
+      height: 150px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-left: 2.5px solid #ff007f;
+      border-right: 2.5px solid #4facfe;
+      box-shadow: 0 0 16px rgba(255, 0, 127, 0.5);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(34deg);
+      animation: spinRing2 26s linear infinite reverse;
+    }
+
+    /* Dotted cosmic coordinate ring */
+    .orbit-ring-dots {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(79, 172, 254, 0.28);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: spinDotted 45s linear infinite;
+    }
+
+    @keyframes spinRing1 {
+      0% { transform: translate(-50%, -50%) rotate(-24deg) rotateZ(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(-24deg) rotateZ(360deg); }
+    }
+
+    @keyframes spinRing2 {
+      0% { transform: translate(-50%, -50%) rotate(34deg) rotateZ(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(34deg) rotateZ(360deg); }
+    }
+
+    @keyframes spinDotted {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* ==========================================================
+       SURROUNDING ORBITING NEON MINI-ORBS (SATELLITES)
+       ========================================================== */
+    .satellite-track {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* Track 1: Cyan satellite */
+    .track-1 {
+      width: 390px;
+      height: 130px;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      animation: satSpin1 12s linear infinite;
+    }
+
+    .satellite-cyan {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #00f2fe 50%, #0077b6 100%);
+      box-shadow: 
+        0 0 16px #00f2fe,
+        0 0 32px rgba(0, 242, 254, 0.8);
+    }
+
+    /* Track 2: Magenta satellite */
+    .track-2 {
+      width: 350px;
+      height: 150px;
+      transform: translate(-50%, -50%) rotate(34deg);
+      animation: satSpin2 16s linear infinite reverse;
+    }
+
+    .satellite-magenta {
+      position: absolute;
+      top: -8px;
+      left: 42%;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #ff4da6 50%, #9d4edd 100%);
+      box-shadow: 
+        0 0 14px #ff007f,
+        0 0 28px rgba(255, 0, 127, 0.7);
+    }
+
+    /* Track 3: Small purple pearl orb */
+    .track-3 {
+      width: 300px;
+      height: 300px;
+      transform: translate(-50%, -50%);
+      animation: satSpinCircle 18s linear infinite;
+    }
+
+    .satellite-purple {
+      position: absolute;
+      top: 25px;
+      left: 25px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #c77dff 50%, #7b2cbf 100%);
+      box-shadow: 
+        0 0 12px #c77dff,
+        0 0 24px rgba(157, 78, 221, 0.8);
+    }
+
+    @keyframes satSpin1 {
+      0% { transform: translate(-50%, -50%) rotate(-24deg) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(-24deg) rotate(360deg); }
+    }
+
+    @keyframes satSpin2 {
+      0% { transform: translate(-50%, -50%) rotate(34deg) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(34deg) rotate(360deg); }
+    }
+
+    @keyframes satSpinCircle {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Star particle background canvas */
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Interactive UI control button styling */
+    .glass-btn {
+      background: rgba(18, 24, 52, 0.65);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+    .glass-btn:hover {
+      background: rgba(30, 41, 86, 0.85);
+      border-color: rgba(0, 242, 254, 0.7);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.35);
+      transform: translateY(-2px);
+    }
+    .glass-btn.active {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(157, 78, 221, 0.25));
+      border-color: #00f2fe;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between items-center relative overflow-hidden select-none">
+
+  <!-- Ambient dynamic canvas for glowing floating specks -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Deep space backdrop glow aura -->
+  <div class="ambient-glow top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+  <!-- Top Navigation & Identity Header -->
+  <header class="w-full max-w-6xl px-6 py-5 flex items-center justify-between z-10">
+    <div class="flex items-center gap-3">
+      <div class="w-3.5 h-3.5 rounded-full bg-cyan-400 shadow-[0_0_12px_#00f2fe] animate-pulse"></div>
+      <div class="flex flex-col">
+        <span class="text-sm font-semibold tracking-widest text-cyan-300 uppercase">Lumina Core 4.0</span>
+        <span class="text-xs text-slate-400">Pure CSS Geometric AI Entity</span>
+      </div>
+    </div>
+    
+    <!-- State indicators -->
+    <div class="hidden sm:flex items-center gap-2 bg-slate-900/60 border border-slate-700/50 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs text-slate-300">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+      <span id="status-label">Autonomous Idle</span>
+    </div>
+  </header>
+
+  <!-- ==========================================================
+       MAIN CENTERPIECE: PURE CSS CHARACTER SYSTEM
+       ========================================================== -->
+  <main class="flex-1 flex flex-col items-center justify-center relative z-10 w-full px-4">
+    <div class="character-stage" id="stage" title="Click or move cursor to interact!">
+      
+      <!-- Levitating Rig for gentle breathing/floating motion -->
+      <div class="assistant-float-rig" id="floatRig">
+
+        <!-- LAYER A: Surrounding Celestial Energy Orbits & Dots -->
+        <div class="orbit-ring-container">
+          <div class="orbit-ring-dots"></div>
+          <div class="orbit-ring-primary"></div>
+          <div class="orbit-ring-secondary"></div>
+        </div>
+
+        <!-- LAYER B: Orbiting Satellite Mini-Orbs -->
+        <div class="satellite-track track-1">
+          <div class="satellite-cyan" title="Sensory Orb Alpha"></div>
+        </div>
+        <div class="satellite-track track-2">
+          <div class="satellite-magenta" title="Energy Node Beta"></div>
+        </div>
+        <div class="satellite-track track-3">
+          <div class="satellite-purple" title="Memory Capsule"></div>
+        </div>
+
+        <!-- LAYER C: Outermost Soft Glowing Halo -->
+        <div class="orb-outer-halo"></div>
+
+        <!-- LAYER D: Neon Concentric Rim Border -->
+        <div class="orb-neon-rim"></div>
+
+        <!-- LAYER E: Main Perfectly Circular Orb Body -->
+        <div class="orb-core-body" id="orbCore">
+          <!-- Glass curvature highlight (pure CSS gloss) -->
+          <div class="orb-glass-gloss"></div>
+          <!-- Deep internal ambient illumination -->
+          <div class="orb-inner-ambient"></div>
+
+          <!-- LAYER F: Expressive CSS Face -->
+          <div class="face-container" id="face">
+            <!-- Cheeks / Blush nodes -->
+            <div class="cheeks-row">
+              <div class="cheek"></div>
+              <div class="cheek"></div>
+            </div>
+
+            <!-- Big Expressive Eyes -->
+            <div class="eyes-row">
+              <!-- Left Eye -->
+              <div class="eye" id="leftEye">
+                <div class="eye-shine-large"></div>
+                <div class="eye-shine-small"></div>
+                <div class="eye-sparkle-tiny"></div>
+              </div>
+              <!-- Right Eye -->
+              <div class="eye" id="rightEye">
+                <div class="eye-shine-large"></div>
+                <div class="eye-shine-small"></div>
+                <div class="eye-sparkle-tiny"></div>
+              </div>
+            </div>
+
+            <!-- Tiny Rounded Happy Mouth -->
+            <div class="mouth" id="mouth"></div>
+          </div>
+          <!-- End Face -->
+        </div>
+        <!-- End Main Body -->
+
+      </div>
+    </div>
+
+    <!-- Interactive Tooltip Banner -->
+    <div class="mt-4 flex flex-col items-center text-center">
+      <p id="speech-bubble" class="text-xs sm:text-sm font-medium tracking-wide text-cyan-200/90 transition-all duration-300 py-1.5 px-4 rounded-full bg-slate-900/60 border border-cyan-500/20 backdrop-blur-md shadow-lg">
+        ✦ Hello! Move your cursor around me or click to say hi. ✦
+      </p>
+    </div>
+  </main>
+
+  <!-- ==========================================================
+       BOTTOM INTERACTION CONTROLS BAR
+       ========================================================== -->
+  <footer class="w-full max-w-2xl px-6 py-6 z-10 flex flex-col items-center gap-3">
+    <!-- Expression / Mood Switchers -->
+    <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+      <button onclick="setMood('curious')" class="glass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-cyan-300 flex items-center gap-2">
+        <span>✨</span> Curious
+      </button>
+      <button onclick="setMood('happy')" class="glass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-pink-300 flex items-center gap-2">
+        <span>💖</span> Delighted
+      </button>
+      <button onclick="setMood('thinking')" class="glass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-purple-300 flex items-center gap-2">
+        <span>🧠</span> Processing
+      </button>
+      <button onclick="triggerSurprise()" class="glass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-emerald-300 flex items-center gap-2">
+        <span>⚡</span> Energy Surge
+      </button>
+    </div>
+
+    <!-- Technical Spec badge -->
+    <div class="text-[11px] text-slate-500 tracking-wider">
+      Zero 3D meshes &bull; 100% Native HTML Divs &amp; CSS Gradients &bull; Lightweight DOM Performance
+    </div>
+  </footer>
+
+  <!-- ==========================================================
+       LIGHTWEIGHT CONTROLLER SCRIPT
+       - Eyes cursor tracking
+       - Natural blinking physics
+       - Background floating stardust particles
+       - Interactive personality moods
+       ========================================================== -->
+  <script>
+    // Elements
+    const stage = document.getElementById('stage');
+    const floatRig = document.getElementById('floatRig');
+    const orbCore = document.getElementById('orbCore');
+    const face = document.getElementById('face');
+    const leftEye = document.getElementById('leftEye');
+    const rightEye = document.getElementById('rightEye');
+    const mouth = document.getElementById('mouth');
+    const speechBubble = document.getElementById('speech-bubble');
+    const statusLabel = document.getElementById('status-label');
+
+    // State
+    let mousePos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let currentMood = 'default';
+    let isTracking = true;
+
+    // 1. Natural Blinking Loop
+    function scheduleBlink() {
+      const delay = Math.random() * 3200 + 2000; // blink every 2 - 5.2 seconds
+      setTimeout(() => {
+        face.classList.add('blinking');
+        setTimeout(() => {
+          face.classList.remove('blinking');
+          scheduleBlink();
+        }, 240);
+      }, delay);
+    }
+    scheduleBlink();
+
+    // 2. Cursor Tracking (Eyes & Face parallax displacement)
+    window.addEventListener('mousemove', (e) => {
+      mousePos.x = e.clientX;
+      mousePos.y = e.clientY;
+      updateEyeGaze();
+    });
+
+    // Touch support for mobile devices
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        mousePos.x = e.touches[0].clientX;
+        mousePos.y = e.touches[0].clientY;
+        updateEyeGaze();
+      }
+    }, { passive: true });
+
+    function updateEyeGaze() {
+      if (!isTracking) return;
+
+      const rect = orbCore.getBoundingClientRect();
+      const orbCenterX = rect.left + rect.width / 2;
+      const orbCenterY = rect.top + rect.height / 2;
+
+      const deltaX = mousePos.x - orbCenterX;
+      const deltaY = mousePos.y - orbCenterY;
+      const distance = Math.hypot(deltaX, deltaY);
+
+      // Clamp gaze offset to preserve cute proportions
+      const maxFaceShift = 14; 
+      const maxEyeShift = 9;
+
+      const angle = Math.atan2(deltaY, deltaX);
+      const faceDist = Math.min(distance / 25, maxFaceShift);
+      const eyeDist = Math.min(distance / 20, maxEyeShift);
+
+      const faceX = Math.cos(angle) * faceDist;
+      const faceY = Math.sin(angle) * faceDist;
+
+      const eyeX = Math.cos(angle) * eyeDist;
+      const eyeY = Math.sin(angle) * eyeDist;
+
+      // Smooth face displacement
+      face.style.transform = `translate(${faceX}px, ${faceY}px)`;
+
+      // Eyes pupil gaze shift
+      leftEye.style.transform = `translate(${eyeX}px, ${eyeY}px)`;
+      rightEye.style.transform = `translate(${eyeX}px, ${eyeY}px)`;
+
+      // Gentle 3D spherical tilt on the whole core
+      const tiltX = -(deltaY / window.innerHeight) * 12;
+      const tiltY = (deltaX / window.innerWidth) * 12;
+      orbCore.style.transform = `perspective(600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+    }
+
+    // 3. Stage click interaction
+    stage.addEventListener('click', () => {
+      triggerSurprise();
+    });
+
+    // 4. Mood and Personality States
+    function setMood(mood) {
+      currentMood = mood;
+      stage.classList.remove('stage-happy', 'stage-curious');
+
+      if (mood === 'curious') {
+        stage.classList.add('stage-curious');
+        mouth.style.width = '14px';
+        mouth.style.height = '6px';
+        mouth.style.borderRadius = '50%';
+        mouth.style.border = '2.5px solid #00f2fe';
+        speechBubble.textContent = "✦ Hmm? Analyzing query parameters with heightened curiosity... ✦";
+        statusLabel.textContent = "Telemetry: Focused Curiosity";
+      } else if (mood === 'happy') {
+        stage.classList.add('stage-happy');
+        mouth.style.width = '24px';
+        mouth.style.height = '14px';
+        mouth.style.borderRadius = '0 0 16px 16px';
+        mouth.style.background = 'rgba(255, 107, 181, 0.4)';
+        mouth.style.borderColor = '#ffffff';
+        speechBubble.textContent = "✦ I'm feeling energized! Systems running at peak optical radiance! ✦";
+        statusLabel.textContent = "Harmony Status: Nominal (Joy)";
+      } else if (mood === 'thinking') {
+        speechBubble.textContent = "✦ Processing quantum neural paths... calibrating glowing vectors. ✦";
+        statusLabel.textContent = "Compute Mode: Active Synth";
+        
+        // Gentle tilt animation
+        orbCore.style.transition = 'transform 0.6s ease';
+        orbCore.style.transform = 'perspective(600px) rotateZ(-12deg) translateY(-5px)';
+        setTimeout(() => {
+          orbCore.style.transition = 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
+        }, 600);
+      }
+    }
+
+    function triggerSurprise() {
+      // Surprise energy reaction
+      face.classList.add('blinking');
+      speechBubble.textContent = "✦ *Beep!* Resonating energy pulse detected! ✦";
+      statusLabel.textContent = "Burst Feedback Triggered";
+
+      // Quick bounce scale
+      floatRig.style.transition = 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      floatRig.style.transform = 'scale(1.15) translateY(-14px)';
+
+      mouth.style.width = '18px';
+      mouth.style.height = '18px';
+      mouth.style.borderRadius = '50%';
+      mouth.style.background = '#00f2fe';
+
+      setTimeout(() => {
+        face.classList.remove('blinking');
+        mouth.style.borderRadius = '0 0 14px 14px';
+        mouth.style.background = 'transparent';
+        mouth.style.height = '9px';
+        mouth.style.width = '18px';
+        floatRig.style.transform = '';
+        floatRig.style.transition = '';
+      }, 550);
+    }
+
+    // ==========================================================
+    // COSMIC BACKGROUND PARTICLE CANVAS (Deep Neon Stardust)
+    // ==========================================================
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const particleCount = 70;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2.2 + 0.8;
+        this.speedX = (Math.random() - 0.5) * 0.45;
+        this.speedY = (Math.random() - 0.5) * 0.45;
+        this.alpha = Math.random() * 0.6 + 0.2;
+        this.hue = Math.random() > 0.5 ? 185 : (Math.random() > 0.5 ? 285 : 330); // Cyan, Purple, Pink
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+          this.reset();
+        }
+      }
+      draw() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${this.hue}, 90%, 75%, ${this.alpha})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = `hsl(${this.hue}, 100%, 70%)`;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let p of particles) {
+        p.update();
+        p.draw();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+  </script>
+</body>
+</html>
